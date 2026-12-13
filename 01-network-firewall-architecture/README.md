@@ -4,6 +4,8 @@
 
 Architect, deploy, and validate a segmented enterprise network on Proxmox VE using dual pfSense firewalls configured for High Availability (CARP and XMLRPC Sync) and Suricata Intrusion Detection/Prevention (IDS/IPS). The environment isolates administrative tooling, core identity and SIEM servers, and externally facing DMZ applications across dedicated Proxmox virtual bridges (vmbr0–vmbr6).
 
+---
+
 ## 2. Network Topology & Bridge Segmentation
 
 Network segmentation was implemented on Proxmox VE using dedicated Linux bridges (vmbr0 through vmbr6) connected to PFSense A (Primary) and PFSense B (Secondary HA failover), with off-site/external backup connectivity to a Proxmox Backup Server (PBS).
@@ -29,6 +31,7 @@ flowchart TD
 | **SRV** | `vmbr3` | `10.2.3.253/24` | Windows Server (`10.2.3.3`), Splunk Server (`10.2.3.4`) | High-trust core infrastructure; blocks unsolicited inbound traffic from `DMZ` and `WAN` |
 | **MNG** | `vmbr4` | `10.2.4.253/24` | Nessus Admin Machine & Archived Logs (`DHCP 10.2.4.xxx`) | Administrative & security auditing zone; authorized to scan internal/DMZ segments |
 
+---
 
 ## 3. Core Engineering Implementations
 
@@ -50,6 +53,8 @@ flowchart TD
       
 * Integrated Proxmox Backup Server (PBS) for encrypted, incremental VM snapshot backups and verified storage pool health via CLI (pvesm status and /etc/pve/storage.cfg).
     
+---
+
 ## 4. Technical Troubleshooting & Quality Assurance Log
 
 During deployment and validation, several infrastructure and security issues were systematically diagnosed, resolved, and verified:   
