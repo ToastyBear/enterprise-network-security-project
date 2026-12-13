@@ -6,7 +6,7 @@ Enterprise ICT Infrastructure & Security Implementation Project
 ## Project Overview
 
 This repository documents an end-to-end simulated enterprise infrastructure and cyber security project designed to mirror real-world corporate network architecture, hardening, monitoring, and incident response workflows.
-Built on a virtualised Proxmox VE cluster (stl.peas.local) with dual pfSense firewalls (CARP High Availability and Suricata IDS/IPS) and Windows Server Active Directory, the project covers multi-bridge network segmentation (WAN, LAN, DMZ, SRV, MNG, and HA Sync), off-site Proxmox Backup Server (PBS) integration, vulnerability auditing (Nessus / ASD Essential Eight), centralised SIEM log detection (Splunk), and digital forensics triage (Autopsy).
+Built on a virtualised Proxmox VE cluster (domain.local) with dual pfSense firewalls (CARP High Availability and Suricata IDS/IPS) and Windows Server Active Directory, the project covers multi-bridge network segmentation (WAN, LAN, DMZ, SRV, MNG, and HA Sync), off-site Proxmox Backup Server (PBS) integration, vulnerability auditing (Nessus / ASD Essential Eight), centralised SIEM log detection (Splunk), and digital forensics triage (Autopsy).
 
 ---
 
