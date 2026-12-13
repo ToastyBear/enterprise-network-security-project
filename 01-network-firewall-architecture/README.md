@@ -1,10 +1,10 @@
-Module 01: Enterprise Network & Perimeter Firewall Architecture
+# Module 01: Enterprise Network & Perimeter Firewall Architecture
 
-1. Objective
+## 1. Objective
 
 Architect, deploy, and validate a segmented enterprise network on Proxmox VE using dual pfSense firewalls configured for High Availability (CARP and XMLRPC Sync) and Suricata Intrusion Detection/Prevention (IDS/IPS). The environment isolates administrative tooling, core identity and SIEM servers, and externally facing DMZ applications across dedicated Proxmox virtual bridges (vmbr0–vmbr6).
 
-2. Network Topology & Bridge Segmentation
+## 2. Network Topology & Bridge Segmentation
 
 Network segmentation was implemented on Proxmox VE using dedicated Linux bridges (vmbr0 through vmbr6) connected to PFSense A (Primary) and PFSense B (Secondary HA failover), with off-site/external backup connectivity to a Proxmox Backup Server (PBS).
 ```mermaid
@@ -30,46 +30,46 @@ flowchart TD
 | **MNG** | `vmbr4` | `10.2.4.253/24` | Nessus Admin Machine & Archived Logs (`DHCP 10.2.4.xxx`) | Administrative & security auditing zone; authorized to scan internal/DMZ segments |
 
 
-3. Core Engineering Implementations
+## 3. Core Engineering Implementations
 
-    A. pfSense High Availability (HA) & CARP Failover (vmbr6)
+### A. pfSense High Availability (HA) & CARP Failover (vmbr6)
     
-      • Configured PFSense A and PFSense B across a dedicated sync bridge (vmbr6, 10.100.0.0/24) using CARP virtual IPs (10.2.x.253) as the default gateway for each internal segment.
+* Configured PFSense A and PFSense B across a dedicated sync bridge (vmbr6, 10.100.0.0/24) using CARP virtual IPs (10.2.x.253) as the default gateway for each internal segment.
       
-      • Enabled pfsync for stateful connection table replication and XMLRPC Sync to automatically mirror firewall rules, aliases, NAT policies, and certificates across both firewall nodes.
+* Enabled pfsync for stateful connection table replication and XMLRPC Sync to automatically mirror firewall rules, aliases, NAT policies, and certificates across both firewall nodes.
     
-    B. Suricata IDS/IPS Deployment & Custom Rule Engineering
+### B. Suricata IDS/IPS Deployment & Custom Rule Engineering
     
-      • Deployed Suricata on the pfSense cluster to inspect traffic across segmented bridges (vmbr1–vmbr4), using customised HOME_NET and EXTERNAL_NET aliases to reduce false positives from legitimate Nessus (10.2.4.xxx) vulnerability scans.
+* Deployed Suricata on the pfSense cluster to inspect traffic across segmented bridges (vmbr1–vmbr4), using customised HOME_NET and EXTERNAL_NET aliases to reduce false positives from legitimate Nessus (10.2.4.xxx) vulnerability scans.
       
-      • Authored custom Suricata signatures to alert on and block unauthorized inter-VLAN port scanning, SMB/LDAP enumeration attempts, and anomalous lateral movement originating from DMZ hosts (10.2.2.0/24).
+* Authored custom Suricata signatures to alert on and block unauthorized inter-VLAN port scanning, SMB/LDAP enumeration attempts, and anomalous lateral movement originating from DMZ hosts (10.2.2.0/24).
     
-    C. Proxmox VE Virtualisation & PBS Backup Integration
+### C. Proxmox VE Virtualisation & PBS Backup Integration
     
-      • Built isolated virtual switches (vmbr1–vmbr4, vmbr6) in Proxmox VE to enforce Layer 2 separation between segments.
+* Built isolated virtual switches (vmbr1–vmbr4, vmbr6) in Proxmox VE to enforce Layer 2 separation between segments.
       
-      • Integrated Proxmox Backup Server (PBS) for encrypted, incremental VM snapshot backups and verified storage pool health via CLI (pvesm status and /etc/pve/storage.cfg).
+* Integrated Proxmox Backup Server (PBS) for encrypted, incremental VM snapshot backups and verified storage pool health via CLI (pvesm status and /etc/pve/storage.cfg).
     
-4. Technical Troubleshooting & Quality Assurance Log
+## 4. Technical Troubleshooting & Quality Assurance Log
 
 During deployment and validation, several infrastructure and security issues were systematically diagnosed, resolved, and verified:   
 
-        A. pfSense HA XMLRPC Config Sync Timeout (vmbr6 / 10.100.0.0/24)
+### A. pfSense HA XMLRPC Config Sync Timeout (vmbr6 / 10.100.0.0/24)
              
-        • Symptom: ICMP ping succeeded between PFSense A and PFSense B over vmbr6, but XMLRPC configuration synchronisation timed out. 
-        • Root Cause & Fix: Verified matching WebGUI HTTPS port settings across both nodes, added an explicit firewall pass rule on the SYNC interface (10.100.0.0/24) permitting TCP 443 between peer IPs, and confirmed clean state synchronisation in Status -> System Logs.
+        * Symptom: ICMP ping succeeded between PFSense A and PFSense B over vmbr6, but XMLRPC configuration synchronisation timed out. 
+        * Root Cause & Fix: Verified matching WebGUI HTTPS port settings across both nodes, added an explicit firewall pass rule on the SYNC interface (10.100.0.0/24) permitting TCP 443 between peer IPs, and confirmed clean state synchronisation in Status -> System Logs.
           
-        B. LAN-to-DMZ Mattermost Connectivity & Reverse DNS Diagnostics (10.2.2.3:8065)
+### B. LAN-to-DMZ Mattermost Connectivity & Reverse DNS Diagnostics (10.2.2.3:8065)
     
-        • Symptom: Testing connectivity from LAN (10.2.1.xxx) to the DMZ Mattermost server (10.2.2.3:8065) using nc -zv stalled on inverse host lookup. 
-        • Root Cause & Fix: Bypassed DNS resolution with nc -znvw 3 10.2.2.3 8065 to isolate TCP socket testing, confirming (UNKNOWN) 8065 (?) open, verifying LAN -> DMZ pass rules, and confirming DMZ -> LAN isolation via live firewall logs.
+        * Symptom: Testing connectivity from LAN (10.2.1.xxx) to the DMZ Mattermost server (10.2.2.3:8065) using nc -zv stalled on inverse host lookup. 
+        * Root Cause & Fix: Bypassed DNS resolution with nc -znvw 3 10.2.2.3 8065 to isolate TCP socket testing, confirming (UNKNOWN) 8065 (?) open, verifying LAN -> DMZ pass rules, and confirming DMZ -> LAN isolation via live firewall logs.
           
-        C. WAN-to-SRV Splunk Access & RFC1918 Private Network Blocking (10.2.3.4:8000)
+### C. WAN-to-SRV Splunk Access & RFC1918 Private Network Blocking (10.2.3.4:8000)
           
-        • Symptom: External test connections from WAN (vmbr0) could not reach the Splunk Server (10.2.3.4) in SRV despite host firewall rules allowing inbound traffic.
-        • Root Cause & Fix: Identified that RFC1918 private network blocking on vmbr0 and missing NAT port-forward/WAN pass rules were dropping packets; configured explicit NAT/ACL rules and verified packet traversal via pfSense packet capture.
+        * Symptom: External test connections from WAN (vmbr0) could not reach the Splunk Server (10.2.3.4) in SRV despite host firewall rules allowing inbound traffic.
+        * Root Cause & Fix: Identified that RFC1918 private network blocking on vmbr0 and missing NAT port-forward/WAN pass rules were dropping packets; configured explicit NAT/ACL rules and verified packet traversal via pfSense packet capture.
         
-        D. Proxmox Hypervisor Storage & Locked VM Snapshot Recovery
+### D. Proxmox Hypervisor Storage & Locked VM Snapshot Recovery
           
-        • Symptom: A Windows Server (10.2.3.3) backup stalled in snapshot mode, locking VM operations, while OS disk capacity approached saturation.
-        • Root Cause & Fix: Audited storage pools via CLI (pvesm status), safely unlocked the VM (qm unlock), expanded the virtual disk allocation in Proxmox, and extended the NTFS partition inside Windows Server Disk Management—confirming clean snapshot backups to PBS afterward.
+        * Symptom: A Windows Server (10.2.3.3) backup stalled in snapshot mode, locking VM operations, while OS disk capacity approached saturation.
+        * Root Cause & Fix: Audited storage pools via CLI (pvesm status), safely unlocked the VM (qm unlock), expanded the virtual disk allocation in Proxmox, and extended the NTFS partition inside Windows Server Disk Management—confirming clean snapshot backups to PBS afterward.
