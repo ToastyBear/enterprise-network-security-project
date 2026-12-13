@@ -15,31 +15,30 @@ The environment isolates administrative management, internal domain services, an
 
 Flowchart
 ```mermaid
-flowchart TB
-WAN["WAN / External Network<br/>(Simulated Internet & Attacker Host)"] --> PFS["pfSense Perimeter Firewall & HA Router<br/>(NAT, Stateful ACLs, Suricata IDS/IPS, OpenVPN)"]
-PFS --> MNG["MNG VLAN<br/>Proxmox Management & Admin Hosts"]
-PFS --> LAN["LAN VLAN<br/>Corporate Workstations"]
-PFS --> SRV["SRV VLAN<br/>Windows Server (AD DS / DNS / GPO)<br/>Splunk SIEM & Internal Mail"]
-PFS --> DMZ["DMZ VLAN<br/>WordPress, Mattermost & Nessus Scanner"]
+flowchart TD
+    INET["Internet / External Network"] <--> PBS["PBS Backup Server"]
+    INET <--> WAN["WAN - vmbr0 (172.27.61.xxx/23)"]
+
+    WAN <--> FW_CLUSTER["PFSense A & PFSense B HA Cluster - CARP Sync vmbr6 (10.100.0.0/24) & Suricata IDS"]
+
+    FW_CLUSTER --> LAN["LAN vmbr1 (10.2.1.253/24) - Win11 Workstation (DHCP 10.2.1.xxx)"]
+    FW_CLUSTER --> DMZ["DMZ vmbr2 (10.2.2.253/24) - Mattermost (10.2.2.3), Roundcube Mail (10.2.2.4), WordPress CMS (10.2.2.5)"]
+    FW_CLUSTER --> SRV["SRV vmbr3 (10.2.3.253/24) - Windows Server AD/DNS (10.2.3.3), Splunk Server (10.2.3.4)"]
+    FW_CLUSTER --> MNG["MNG vmbr4 (10.2.4.253/24) - Nessus Admin Machine & Audit Logs (DHCP 10.2.4.xxx)"]
+
 ```
 
 
 Project Modules & Documentation
 
 
-Module	Focus Area	Key Technologies & Frameworks
+| Module | Focus Area | Key Technologies & Frameworks |
+| :--- | :--- | :--- |
+| **[01 - Network & Firewall Architecture](./01-network-firewall-architecture/README.md)** | Proxmox multi-bridge segmentation (`vmbr0`–`vmbr6`), pfSense `CARP`/`XMLRPC` HA failover, `Suricata` IDS/IPS, `PBS` backups, and DMZ isolation | Proxmox VE, PBS, pfSense, Suricata |
+| **[02 - Vulnerability Auditing & AD Hardening]()** | Credentialed/uncredentialed scanning from `MNG`, Active Directory (`stl.peas.local`) & `SMBv1` remediation, and baseline alignment | Nessus, Nmap, Enum4linux, Windows Server GPO, ASD Essential Eight |
+| **[03 - SIEM Log Monitoring & Detection]()** | Centralised log ingestion into `Splunk` (`10.2.3.4`) across Windows, pfSense, and DMZ hosts; SPL detection rules for scans & brute-force | Splunk Enterprise, Syslog, Windows Event Logs |
+| **[04 - Digital Forensics & Incident Triage]()** | Forensically sound disk imaging, cryptographic hashing, Windows registry/event analysis, and PCAP investigation | Autopsy, NetworkMiner, SHA-256 |
 
-01 - Network & Firewall Architecture
-	Proxmox VLAN-aware bridging, pfSense 5-VLAN segmentation, HA config sync, Suricata IDS/IPS, and DMZ isolation	Proxmox VE, pfSense, Suricata, OpenVPN
-	
-02 - Vulnerability Auditing & AD Hardening
-	Internal/external vulnerability scanning, Active Directory & SMBv1 remediation, and security baseline alignment	Nessus, Nmap, Enum4linux, Windows Server GPO, ASD Essential Eight
-	
-03 - SIEM Log Monitoring & Detection
-	Centralised log ingestion across Windows, pfSense, and DMZ servers; SPL detection queries for reconnaissance & brute-force	Splunk Enterprise, Syslog, Windows Event Logs
-	
-04 - Digital Forensics & Incident Triage
-	Forensically sound disk imaging, cryptographic hashing, Windows registry/event analysis, and PCAP investigation	Autopsy, NetworkMiner, SHA-256
 
 
 Key Engineering & QA Outcomes
