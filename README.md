@@ -36,7 +36,7 @@ flowchart TD
 | Module | Focus Area | Key Technologies & Frameworks |
 | :--- | :--- | :--- |
 | **[01 - Network & Firewall Architecture](./01-network-firewall-architecture/README.md)** | Proxmox multi-bridge segmentation (`vmbr0`–`vmbr6`), pfSense `CARP`/`XMLRPC` HA failover, `Suricata` IDS/IPS, `PBS` backups, and DMZ isolation | Proxmox VE, PBS, pfSense, Suricata |
-| **[02 - Vulnerability Auditing & AD Hardening]()** | Credentialed/uncredentialed scanning from `MNG`, Active Directory (`stl.peas.local`) & `SMBv1` remediation, and baseline alignment | Nessus, Nmap, Enum4linux, Windows Server GPO, ASD Essential Eight |
+| **[02 - Vulnerability Auditing & AD Hardening]()** | Credentialed/uncredentialed scanning from `MNG`, Active Directory (`.domain.local`) & `SMBv1` remediation, and baseline alignment | Nessus, Nmap, Enum4linux, Windows Server GPO, ASD Essential Eight |
 | **[03 - SIEM Log Monitoring & Detection]()** | Centralised log ingestion into `Splunk` (`10.2.3.4`) across Windows, pfSense, and DMZ hosts; SPL detection rules for scans & brute-force | Splunk Enterprise, Syslog, Windows Event Logs |
 | **[04 - Digital Forensics & Incident Triage]()** | Forensically sound disk imaging, cryptographic hashing, Windows registry/event analysis, and PCAP investigation | Autopsy, NetworkMiner, SHA-256 |
 
