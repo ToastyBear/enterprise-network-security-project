@@ -8,6 +8,8 @@ Enterprise ICT Infrastructure & Security Implementation Project
 This repository documents an end-to-end simulated enterprise infrastructure and cyber security project designed to mirror real-world corporate network architecture, hardening, monitoring, and incident response workflows.
 Built on a virtualised Proxmox VE cluster (stl.peas.local) with dual pfSense firewalls (CARP High Availability and Suricata IDS/IPS) and Windows Server Active Directory, the project covers multi-bridge network segmentation (WAN, LAN, DMZ, SRV, MNG, and HA Sync), off-site Proxmox Backup Server (PBS) integration, vulnerability auditing (Nessus / ASD Essential Eight), centralised SIEM log detection (Splunk), and digital forensics triage (Autopsy).
 
+---
+
 ## Enterprise Network Architecture
 
 The environment isolates administrative tooling, core identity/SIEM infrastructure, and externally accessible DMZ applications across dedicated Proxmox virtual bridges (vmbr0–vmbr6) and stateful firewall policies.
@@ -27,6 +29,8 @@ flowchart TD
 
 ```
 
+---
+
 ## Project Modules & Documentation
 
 | Module | Focus Area | Key Technologies & Frameworks |
@@ -35,6 +39,8 @@ flowchart TD
 | **[02 - Vulnerability Auditing & AD Hardening]()** | Credentialed/uncredentialed scanning from `MNG`, Active Directory (`stl.peas.local`) & `SMBv1` remediation, and baseline alignment | Nessus, Nmap, Enum4linux, Windows Server GPO, ASD Essential Eight |
 | **[03 - SIEM Log Monitoring & Detection]()** | Centralised log ingestion into `Splunk` (`10.2.3.4`) across Windows, pfSense, and DMZ hosts; SPL detection rules for scans & brute-force | Splunk Enterprise, Syslog, Windows Event Logs |
 | **[04 - Digital Forensics & Incident Triage]()** | Forensically sound disk imaging, cryptographic hashing, Windows registry/event analysis, and PCAP investigation | Autopsy, NetworkMiner, SHA-256 |
+
+---
 
 ## Key Engineering & QA Outcomes
 
