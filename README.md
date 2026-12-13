@@ -3,16 +3,16 @@ Simulated enterprise ICT infrastructure &amp; security engineering project built
 
 Enterprise ICT Infrastructure & Security Implementation Project
 
-Project Overview
+## Project Overview
 
 This repository documents an end-to-end simulated enterprise infrastructure and cyber security project designed to mirror real-world corporate network architecture, hardening, monitoring, and incident response workflows.
 Built on a virtualised Proxmox VE cluster (stl.peas.local) with dual pfSense firewalls (CARP High Availability and Suricata IDS/IPS) and Windows Server Active Directory, the project covers multi-bridge network segmentation (WAN, LAN, DMZ, SRV, MNG, and HA Sync), off-site Proxmox Backup Server (PBS) integration, vulnerability auditing (Nessus / ASD Essential Eight), centralised SIEM log detection (Splunk), and digital forensics triage (Autopsy).
 
-Enterprise Network Architecture
+## Enterprise Network Architecture
 
 The environment isolates administrative tooling, core identity/SIEM infrastructure, and externally accessible DMZ applications across dedicated Proxmox virtual bridges (vmbr0–vmbr6) and stateful firewall policies.
 
-Flowchart
+### Flowchart
 ```mermaid
 flowchart TD
     INET["Internet / External Network"] <--> PBS["PBS Backup Server"]
@@ -27,9 +27,7 @@ flowchart TD
 
 ```
 
-
-Project Modules & Documentation
-
+## Project Modules & Documentation
 
 | Module | Focus Area | Key Technologies & Frameworks |
 | :--- | :--- | :--- |
@@ -38,14 +36,12 @@ Project Modules & Documentation
 | **[03 - SIEM Log Monitoring & Detection]()** | Centralised log ingestion into `Splunk` (`10.2.3.4`) across Windows, pfSense, and DMZ hosts; SPL detection rules for scans & brute-force | Splunk Enterprise, Syslog, Windows Event Logs |
 | **[04 - Digital Forensics & Incident Triage]()** | Forensically sound disk imaging, cryptographic hashing, Windows registry/event analysis, and PCAP investigation | Autopsy, NetworkMiner, SHA-256 |
 
+## Key Engineering & QA Outcomes
 
+* Defense-in-Depth Segmentation: Enforced default-deny inter-zone policies across vmbr1–vmbr4, isolating DMZ services (Mattermost, Roundcube, WordPress) from internal SRV (Windows AD & Splunk) and MNG (Nessus) segments.
 
-Key Engineering & QA Outcomes
+* Proactive Vulnerability Remediation: Executed Nessus scans from the MNG audit host, remediated legacy protocols (SMBv1) and directory exposures, and verified risk reduction through follow-up scans.
 
-• Defense-in-Depth Segmentation: Enforced default-deny inter-zone policies across vmbr1–vmbr4, isolating DMZ services (Mattermost, Roundcube, WordPress) from internal SRV (Windows AD & Splunk) and MNG (Nessus) segments.
+* Real-Time Visibility & Detection: Configured multi-source telemetry into Splunk and Suricata to detect port enumeration, web directory brute-forcing, and anomalous authentication bursts.
 
-• Proactive Vulnerability Remediation: Executed Nessus scans from the MNG audit host, remediated legacy protocols (SMBv1) and directory exposures, and verified risk reduction through follow-up scans.
-
-• Real-Time Visibility & Detection: Configured multi-source telemetry into Splunk and Suricata to detect port enumeration, web directory brute-forcing, and anomalous authentication bursts.
-
-• Reproducible Change Control: Validated all firewall, routing, and server updates in isolated test states with documented troubleshooting runbooks and verified PBS snapshot backups.
+* Reproducible Change Control: Validated all firewall, routing, and server updates in isolated test states with documented troubleshooting runbooks and verified PBS snapshot backups.
