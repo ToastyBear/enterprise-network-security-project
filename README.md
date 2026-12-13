@@ -12,13 +12,16 @@ Built on a virtualised Proxmox VE cluster with pfSense perimeter routing and Win
 Enterprise Network Architecture
 
 The environment isolates administrative management, internal domain services, and externally accessible DMZ applications using VLAN-aware virtual bridges and stateful firewall ACLs.
+
+```mermaid
 flowchart TB
-    WAN["WAN / External Network<br/>(Simulated Internet & Attacker Host)"] --> PFS["pfSense Perimeter Firewall & HA Router<br/>(NAT, Stateful ACLs, Suricata IDS/IPS, OpenVPN)"]
-    
-    PFS --> MNG["MNG VLAN<br/>Proxmox Management & Admin Hosts"]
-    PFS --> LAN["LAN VLAN<br/>Corporate Workstations"]
-    PFS --> SRV["SRV VLAN<br/>Windows Server (AD DS / DNS / GPO)<br/>Splunk SIEM & Internal Mail"]
-    PFS --> DMZ["DMZ VLAN<br/>WordPress, Mattermost & Nessus Scanner"]
+WAN["WAN / External Network<br/>(Simulated Internet & Attacker Host)"] --> PFS["pfSense Perimeter Firewall & HA Router<br/>(NAT, Stateful ACLs, Suricata IDS/IPS, OpenVPN)"]
+PFS --> MNG["MNG VLAN<br/>Proxmox Management & Admin Hosts"]
+PFS --> LAN["LAN VLAN<br/>Corporate Workstations"]
+PFS --> SRV["SRV VLAN<br/>Windows Server (AD DS / DNS / GPO)<br/>Splunk SIEM & Internal Mail"]
+PFS --> DMZ["DMZ VLAN<br/>WordPress, Mattermost & Nessus Scanner"]
+```
+
 
 Project Modules & Documentation
 
